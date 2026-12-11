@@ -1,6 +1,7 @@
 <aside class="sidebar">
   <div class="brand"><div class="brand-mark">P</div><div><strong>COURT<span>CTRL</span></strong><small>TOURNAMENT ORGANIZER</small></div></div>
   <div class="nav-label">WORKSPACE</div>
+  <nav class="sidebar-nav" aria-label="Workspace">
   <a class="nav-item <%= page === 'dashboard' ? 'active' : '' %>" href="/"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-dashboard"></use></svg>Dashboard</a>
   <a class="nav-item <%= page === 'workspace' ? 'active' : '' %>" href="/workspace?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-workspace"></use></svg>Tournament Workspace</a>
   <a class="nav-item <%= page === 'tournaments' ? 'active' : '' %>" href="/tournaments?id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-settings"></use></svg>Tournament Setup</a>
@@ -9,5 +10,6 @@
   <a class="nav-item <%= page === 'schedule' ? 'active' : '' %>" href="/schedule?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-courts"></use></svg>Schedule &amp; Courts</a>
   <a class="nav-item <%= page === 'live_feed' ? 'active' : '' %>" href="/live-feed?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-live"></use></svg>Live Feed</a>
   <a class="nav-item <%= page === 'scoring' ? 'active' : '' %>" href="/scoring?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-scoring"></use></svg>Scoring &amp; Standings</a>
+  </nav>
   <div class="sidebar-bottom"><svg class="cc-icon help-icon" aria-hidden="true"><use href="#cc-icon-help"></use></svg><div><strong>Organizer workspace</strong><small>COURTCTRL tournament control</small></div></div>
 </aside>

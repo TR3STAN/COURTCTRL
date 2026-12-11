@@ -850,6 +850,30 @@ body.page-workspace .help-icon{width:29px;height:29px;flex:0 0 29px;padding:5px;
 @media(max-width:900px){body.page-workspace .workspace-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){body.page-workspace .workspace-wrap{padding:16px 12px}body.page-workspace .workspace-hero{padding:22px 18px}body.page-workspace .workspace-hero h1{font-size:var(--text-2xl)}body.page-workspace .workspace-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.page-workspace .module-grid{grid-template-columns:1fr}body.page-workspace .workspace-section-heading{align-items:flex-start;flex-direction:column}}
 
+/* Responsive navigation and page rhythm */
+.sidebar-nav{display:flex;min-width:0;flex-direction:column;gap:4px}
+.sidebar-nav .nav-item{margin:0}
+@media(max-width:900px){
+  .sidebar{position:sticky;top:0;z-index:40;padding:10px clamp(12px,3vw,20px) 8px;border-right:0;border-bottom:1px solid #29466c;box-shadow:0 5px 18px rgba(16,38,75,.12)}
+  .sidebar .brand{width:auto;padding:0 6px 9px}
+  .sidebar-nav{width:100%;flex-direction:row;gap:6px;overflow-x:auto;padding:0 0 4px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-color:#536c90 transparent;scrollbar-width:thin}
+  .sidebar-nav .nav-item{flex:0 0 auto;min-height:40px;margin:0;padding:9px 12px;font-size:13px;white-space:nowrap;scroll-snap-align:start}
+  .sidebar-nav::-webkit-scrollbar{height:4px}
+  .sidebar-nav::-webkit-scrollbar-thumb{border-radius:4px;background:#536c90}
+}
+@media(max-width:680px){
+  .main-content{padding:0 14px 20px}
+  .topbar{min-height:56px}
+  .page-heading{padding:20px 0 16px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .stat-card{padding:15px}
+  .stat-value{font-size:28px}
+}
+@media(max-width:380px){
+  .stats-grid{grid-template-columns:1fr}
+  .sidebar-nav .nav-item{gap:7px;padding:8px 10px;font-size:12px}
+}
+
 
 /* Players & Teams */
 body.page-players .content-grid{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(380px,1.4fr);gap:18px;margin-bottom:22px}
