@@ -1,0 +1,13 @@
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">P</div><div><strong>COURT<span>CTRL</span></strong><small>TOURNAMENT ORGANIZER</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav-item <%= page === 'dashboard' ? 'active' : '' %>" href="/index.php"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-dashboard"></use></svg>Dashboard</a>
+  <a class="nav-item <%= page === 'workspace' ? 'active' : '' %>" href="/workspace.php?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-workspace"></use></svg>Tournament Workspace</a>
+  <a class="nav-item <%= page === 'tournaments' ? 'active' : '' %>" href="/tournaments.php?id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-settings"></use></svg>Tournament Setup</a>
+  <a class="nav-item <%= page === 'players' ? 'active' : '' %>" href="/players.php?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-players"></use></svg>Players &amp; Teams</a>
+  <a class="nav-item <%= page === 'brackets' ? 'active' : '' %>" href="/brackets.php?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-brackets"></use></svg>Brackets</a>
+  <a class="nav-item <%= page === 'schedule' ? 'active' : '' %>" href="/schedule.php?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-courts"></use></svg>Schedule &amp; Courts</a>
+  <a class="nav-item <%= page === 'live_feed' ? 'active' : '' %>" href="/live_feed.php?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-live"></use></svg>Live Feed</a>
+  <a class="nav-item <%= page === 'scoring' ? 'active' : '' %>" href="/scoring.php?tournament_id=<%= tournamentId %>"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-scoring"></use></svg>Scoring &amp; Standings</a>
+  <div class="sidebar-bottom"><svg class="cc-icon help-icon" aria-hidden="true"><use href="#cc-icon-help"></use></svg><div><strong>Organizer workspace</strong><small>COURTCTRL tournament control</small></div></div>
+</aside>

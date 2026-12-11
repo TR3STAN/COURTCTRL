@@ -1027,6 +1027,23 @@ body.page-players .courtctrl-toast-close{position:absolute;top:7px;right:9px;bor
 
 .page-schedule .status-pill{font-size:12px}.page-schedule table th{font-size:12px;text-transform:uppercase}.page-schedule table td{font-size:14px}
 
+.form-grid-full{grid-column:1/-1}
+.checkbox-field{display:flex;align-items:flex-start;gap:10px;color:var(--ink-soft);font-weight:600;line-height:1.5}
+.checkbox-field input{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0;accent-color:var(--court-green)}
+.import-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.roster-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+.roster-groups .content-card{min-width:0;padding:0;overflow:hidden}
+.roster-groups .card-body{padding:12px 20px 18px}
+.roster-groups ol{margin:0;padding-left:23px;color:var(--ink-soft)}
+.roster-groups li{padding:4px 0;line-height:1.45}
+.schedule-actions,.schedule-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.schedule-actions{margin-top:12px}
+.schedule-toolbar{padding:14px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-soft)}
+.schedule-toolbar form{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.schedule-toolbar label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.schedule-toolbar input{min-height:38px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);font:inherit}
+@media(max-width:760px){.import-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-toolbar{align-items:stretch}.schedule-toolbar form{width:100%}.schedule-toolbar form:first-child label{flex:1}.form-grid-full{grid-column:auto}}
+
 
 /* =========================================================
    SCHEDULE PAGE — COURT ASSIGNMENT GRID REFINEMENT
