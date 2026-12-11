@@ -39,7 +39,7 @@ async function loadScoringPage(req, pool) {
     FROM matches m JOIN match_schedules ms ON ms.match_id=m.match_id JOIN categories cat ON cat.category_id=m.category_id LEFT JOIN brackets b ON b.bracket_id=m.bracket_id LEFT JOIN courts c ON c.court_id=ms.court_id LEFT JOIN tournament_entries e1 ON e1.entry_id=m.entry1_id LEFT JOIN tournament_entries e2 ON e2.entry_id=m.entry2_id
     WHERE cat.tournament_id=? AND m.match_status IN ('Pending','Ready','Scheduled') ORDER BY ms.is_manual_override DESC,ms.schedule_order,m.match_id`,[tournamentId]):[[]];
   choices=choiceRows;
-  return {page:'scoring',title:'Scoring & Standings',tournamentId,tournament,tournaments,categories,categoryId,category,courts,format,roundFormats,matches,standings,choices,stage:req.query.active_stage==='elim'?'elim':'rr'};
+  return {page:'scoring',title:'Scoring & Standings',tournamentId,tournament,tournaments,categories,categoryId,category,courts,format,roundFormats,matches,standings,choices,error:'',stage:req.query.active_stage==='elim'?'elim':'rr'};
 }
 
 module.exports = function registerScoringRoutes(app,{pool,transaction}){
