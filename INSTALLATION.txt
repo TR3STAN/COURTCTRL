@@ -1,0 +1,47 @@
+COURTCTRL — Optional Event Date & Match Time Export Settings
+
+Changed file:
+- schedule_export.php
+
+This update adds optional timing controls to the existing combined schedule export sequence page.
+
+NEW OPTIONAL SETTINGS
+1. Event date
+   - If entered, this date is used for the exported matches.
+   - If left blank, each match keeps its saved scheduled date.
+2. First game start time
+   - Example: 08:00 (8:00 AM).
+3. Game-time interval (minutes)
+   - Example: 15.
+   - When BOTH start time and interval are entered, each court gets its own running sequence:
+     first match on each court = selected start time;
+     next match on that court = start time + interval;
+     following match = start time + 2 intervals, etc.
+   - Courts run in parallel, so the first match on each court starts at the selected start time.
+   - If a court's sequence passes midnight, the date advances automatically.
+   - The interval is the planned time slot between match starts, not a guarantee that every match will finish within that duration.
+
+OPTIONAL / SAFE FALLBACK
+- The organizer may export without entering any of these settings.
+- Blank date uses the saved date for each match.
+- If either start time or interval is missing, saved match start times are used.
+- If a match has no saved date or time, the corresponding cell in Excel is highlighted in amber.
+- Missing inputs are visibly highlighted on the export setup page, with a warning explaining that export is still allowed.
+
+PRESERVED
+- Existing category sequence controls.
+- Existing category colors.
+- Existing court/bracket sequence ordering.
+- Existing workbook columns and layout.
+- Existing saved pairings, match numbers, courts, and schedule data.
+- No database writes or schema changes.
+
+INSTALLATION
+1. Back up your current COURTCTRL project.
+2. Extract schedule_export.php from this ZIP.
+3. Replace only the top-level pickleball_tournament/schedule_export.php.
+4. Refresh Schedule & Courts, choose Export All Categories, set the optional timing values if desired, and generate the workbook.
+
+VALIDATION
+- PHP syntax check passed.
+- Live XAMPP database and Excel rendering have not been tested in this environment.

@@ -1,0 +1,57 @@
+COURTCTRL - ROUND ROBIN ORDER + SCORE SHEET REDESIGN
+===================================================
+
+FILES INCLUDED
+- schedule.php
+- print_score_sheets.php
+- scoring.php
+- display_standings.php
+- assets/css/style.css
+
+WHAT CHANGED
+1. Round Robin sequence is now stored in matches.match_number after the
+   rest-aware schedule order has been selected. This gives the category a
+   consecutive 1, 2, 3... sequence independent of match IDs.
+2. schedule_order remains an internal court-wave value for preventing court
+   and player conflicts. The Schedule page's visible ORDER column now shows
+   match_number instead of the court-wave number.
+3. Schedule-wave rebuilding uses match_number as its tie-breaker rather than
+   relying on schedule IDs to determine match sequence.
+4. Scoring & Standings and the printable sheet use the same match_number.
+5. The Round Robin bracket label, match indicator, printed badge, and public
+   standings bracket card use the same 20-color bracket palette.
+6. Score sheets are redesigned to 3 inches high, with 3 sheets per printed
+   page. Print page size is no longer forced to Legal; select A4, Letter, or
+   Legal in the browser print dialog.
+7. Each sheet shows category, bracket, round/stage, match number, court, date,
+   umpire field, both teams, point-by-point score grid, and winner signature.
+8. Round Robin / Group Stage sheets are ordered first; elimination matches
+   are sorted after them.
+
+INSTALLATION
+1. Back up the full COURTCTRL project folder and export the MySQL database.
+2. Extract the ZIP.
+3. Copy the included PHP files into the top-level project folder:
+   C:\xampp\htdocs\pickleball_tournament\
+4. Copy assets\css\style.css into:
+   C:\xampp\htdocs\pickleball_tournament\assets\css\style.css
+5. Open Schedule & Courts for the category and click Auto Schedule once more.
+   Existing scheduled matches are preserved; this rebuilds court waves and
+   normalizes their Round Robin match numbers. It does not regenerate pairings.
+6. Reopen Scoring & Standings, Live Feed, and Print Score Sheets.
+7. In the print dialog choose A4, Letter, or Legal; Portrait; 100% / Actual
+   size; and enable Background graphics to retain bracket colors.
+
+IMPORTANT
+- This package does not include config/database.php, .git, vendor, or database
+  backups. Your local database credentials remain untouched.
+- Pairings and player assignments are not changed by this update.
+- Elimination match creation, winner advancement, bronze-match logic, score
+  saving, and standings calculations are not intentionally changed.
+- If a category has matches scheduled across multiple dates, match numbers
+  remain consecutive across the category's scheduled days.
+
+VALIDATION
+- PHP syntax checked for all four updated PHP files.
+- CSS parsed with no top-level parse errors and balanced braces.
+- Database/browser print preview was not available in this environment.

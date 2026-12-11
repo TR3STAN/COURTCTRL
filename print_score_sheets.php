@@ -23,18 +23,20 @@ function sheetBracketColor($order): string {
 $tournamentId = (int)($_GET['tournament_id'] ?? 0);
 $categoryId = (int)($_GET['category_id'] ?? 0);
 $gameDate = trim((string)($_GET['game_date'] ?? date('Y-m-d')));
-$includeScheduled = isset($_GET['scheduled']) ? (int)$_GET['scheduled'] === 1 : true;
-$includeBlankElimination = (int)($_GET['blank_elimination'] ?? 0) === 1;
+$includeScheduled = (int)($_GET['scheduled'] ?? 1) === 1;
+$eliminationStartRound = trim((string)($_GET['elimination_start_round'] ?? ''));
+$eliminationStartSizes = ['round_of_16' => 16, 'quarterfinals' => 8, 'semifinals' => 4];
+if (!isset($eliminationStartSizes[$eliminationStartRound])) $eliminationStartRound = '';
 
 if (!$tournamentId) {
     http_response_code(400);
     exit('Please select a tournament from the Live Feed page.');
 }
 
-$baseSql = "SELECT m.match_id,m.category_id,m.bracket_id,m.round_name,
+$baseSql = "SELECT m.match_id,m.category_id,m.bracket_id,m.round_name,m.match_number,
                    cat.category_name,b.bracket_name,b.bracket_order,
                    e1.entry_name AS entry1_name,e2.entry_name AS entry2_name,
-                   ms.tournament_day,ms.court_id,c.court_name,ms.schedule_order
+                   ms.tournament_day,ms.scheduled_start,ms.court_id,c.court_name,ms.schedule_order
             FROM matches m
             INNER JOIN categories cat ON cat.category_id=m.category_id
             LEFT JOIN brackets b ON b.bracket_id=m.bracket_id
@@ -52,7 +54,7 @@ if ($categoryId > 0) {
 
 $matchesById = [];
 if ($includeScheduled) {
-    $sql = $baseSql . " AND ms.match_id IS NOT NULL AND ms.tournament_day=? ORDER BY ms.schedule_order,c.court_name,m.match_id";
+    $sql = $baseSql . " AND ms.match_id IS NOT NULL AND ms.tournament_day=? ORDER BY ms.schedule_order,c.court_name,m.match_number";
     $q = $pdo->prepare($sql);
     $q->execute(array_merge($params, [$gameDate]));
     foreach ($q->fetchAll() as $row) {
@@ -61,38 +63,132 @@ if ($includeScheduled) {
     }
 }
 
-if ($includeBlankElimination) {
-    $sql = $baseSql . " AND LOWER(m.round_name) NOT IN ('round robin','group stage') ORDER BY cat.category_name,b.bracket_order,m.match_id";
+if ($eliminationStartRound !== '') {
+    // Use existing matchups once the bracket exists, but only from the selected
+    // starting round onward. Earlier rounds are deliberately omitted.
+    $sql = $baseSql . " AND LOWER(m.round_name) NOT IN ('round robin','group stage') ORDER BY cat.category_name,b.bracket_order,m.match_number";
     $q = $pdo->prepare($sql);
     $q->execute($params);
+    $eligibleByCategory = [];
+    $startSize = $eliminationStartSizes[$eliminationStartRound];
     foreach ($q->fetchAll() as $row) {
-        $row['blank_names'] = true;
-        // Keep the scheduled court when one exists, but intentionally leave player names blank.
-        $matchesById[(int)$row['match_id']] = $row;
+        $round = strtolower(trim((string)$row['round_name']));
+        if ($round === 'bronze match') {
+            $eligibleByCategory[(int)$row['category_id']][] = $row;
+            continue;
+        }
+        if (preg_match('/round of\s+(\d+)/i', (string)$row['round_name'], $roundSizeMatch)) {
+            $roundSize = (int)$roundSizeMatch[1];
+        } else {
+            $roundSize = match ($round) {
+                'quarterfinals' => 8,
+                'semifinals' => 4,
+                'final', 'finals' => 2,
+                default => 0,
+            };
+        }
+        if ($roundSize > 0 && $roundSize <= $startSize) {
+            $eligibleByCategory[(int)$row['category_id']][] = $row;
+        }
+    }
+
+    $categorySql = 'SELECT category_id,category_name FROM categories WHERE tournament_id=?';
+    $categoryParams = [$tournamentId];
+    if ($categoryId > 0) { $categorySql .= ' AND category_id=?'; $categoryParams[] = $categoryId; }
+    $categorySql .= ' ORDER BY category_name';
+    $categoryQuery = $pdo->prepare($categorySql);
+    $categoryQuery->execute($categoryParams);
+    $selectedCategories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
+
+    $templatesFromRound = match ($eliminationStartRound) {
+        'round_of_16' => [['Round of 16', 8], ['Quarterfinals', 4], ['Semifinals', 2], ['Final', 1], ['Bronze Match', 1]],
+        'quarterfinals' => [['Quarterfinals', 4], ['Semifinals', 2], ['Final', 1], ['Bronze Match', 1]],
+        'semifinals' => [['Semifinals', 2], ['Final', 1], ['Bronze Match', 1]],
+    };
+    $virtualMatchId = -1;
+    foreach ($selectedCategories as $category) {
+        $categoryMatches = $eligibleByCategory[(int)$category['category_id']] ?? [];
+        if ($categoryMatches) {
+            foreach ($categoryMatches as $row) {
+                $row['blank_names'] = false;
+                $matchesById[(int)$row['match_id']] = $row;
+            }
+            continue;
+        }
+
+        // Before elimination matches are generated, build printable templates
+        // from the chosen round's standard bracket size through Final/Bronze.
+        $templateMatchNumber = 1;
+        foreach ($templatesFromRound as [$roundName, $matchCount]) {
+            for ($matchIndex = 0; $matchIndex < $matchCount; $matchIndex++) {
+                $matchesById[$virtualMatchId] = [
+                    'match_id' => $virtualMatchId--,
+                    'category_id' => (int)$category['category_id'],
+                    'bracket_id' => null,
+                    'round_name' => $roundName,
+                    'match_number' => $templateMatchNumber++,
+                    'category_name' => (string)$category['category_name'],
+                    'bracket_name' => 'Elimination',
+                    'bracket_order' => 1,
+                    'entry1_name' => null,
+                    'entry2_name' => null,
+                    'tournament_day' => null,
+                    'scheduled_start' => null,
+                    'court_id' => null,
+                    'court_name' => null,
+                    'schedule_order' => null,
+                    'blank_names' => true,
+                ];
+            }
+        }
     }
 }
 
 $matches = array_values($matchesById);
 
-// schedule_order represents a simultaneous scheduling wave, so several
-// courts can legitimately share it. Printable Game / Order numbers must
-// instead be unique across all sheets in this print run.
-usort($matches, static function (array $a, array $b): int {
-    $waveCompare = ((int)($a['schedule_order'] ?? 0)) <=> ((int)($b['schedule_order'] ?? 0));
-    if ($waveCompare !== 0) return $waveCompare;
+// Match the Schedule page's execution sequence exactly. schedule_order is
+// the persisted rest-aware playing order (for example 1, 8, 4, 5, 3, ...),
+// while matches.match_number is the stable human-facing label shown in
+// Schedule and Scoring. Never sort by match_id or numerically by match_number.
+// Round Robin / Group Stage sheets come first; all elimination sheets follow.
+$stageRank = static function (array $match): int {
+    $round = strtolower(trim((string)($match['round_name'] ?? '')));
+    return in_array($round, ['round robin', 'group stage'], true) ? 0 : 1;
+};
+usort($matches, static function (array $a, array $b) use ($stageRank): int {
+    $stageCompare = $stageRank($a) <=> $stageRank($b);
+    if ($stageCompare !== 0) return $stageCompare;
+
+    $categoryCompare = strcasecmp((string)($a['category_name'] ?? ''), (string)($b['category_name'] ?? ''));
+    if ($categoryCompare !== 0) return $categoryCompare;
+
+    $bracketCompare = ((int)($a['bracket_order'] ?? 0)) <=> ((int)($b['bracket_order'] ?? 0));
+    if ($bracketCompare !== 0) return $bracketCompare;
+
+    $dayCompare = strcmp((string)($a['tournament_day'] ?? ''), (string)($b['tournament_day'] ?? ''));
+    if ($dayCompare !== 0) return $dayCompare;
+
+    $timeCompare = strcmp((string)($a['scheduled_start'] ?? ''), (string)($b['scheduled_start'] ?? ''));
+    if ($timeCompare !== 0) return $timeCompare;
+
+    $sequenceCompare = ((int)($a['schedule_order'] ?? PHP_INT_MAX)) <=> ((int)($b['schedule_order'] ?? PHP_INT_MAX));
+    if ($sequenceCompare !== 0) return $sequenceCompare;
+
     $courtCompare = strcasecmp((string)($a['court_name'] ?? ''), (string)($b['court_name'] ?? ''));
     if ($courtCompare !== 0) return $courtCompare;
-    return ((int)$a['match_id']) <=> ((int)$b['match_id']);
+
+    // A final deterministic tie-break only; it does not define playing order.
+    return ((int)($a['match_number'] ?? 0)) <=> ((int)($b['match_number'] ?? 0));
 });
 
 $sheetRows = [];
-$nextBlankOrder = 1;
+$printedGameNumber = 1;
 foreach ($matches as $match) {
-    // Sequential unique game number; do not reuse the scheduling wave number.
-    $orderNumber = $nextBlankOrder++;
     $sheetRows[] = [
         'match' => $match,
-        'order_number' => $orderNumber,
+        // The blue indicator is the sheet's position in the printed playing
+        // sequence (1, 2, 3...). Keep the match row and its players unchanged.
+        'order_number' => $printedGameNumber++,
         'bracket_order' => (int)($match['bracket_order'] ?? 1),
         'blank_names' => !empty($match['blank_names'])
     ];
@@ -112,54 +208,70 @@ $tournamentName = (string)($tournamentNameQuery->fetchColumn() ?: 'Tournament');
 <body class="page-print-score-sheets">
 <div class="toolbar">
   <div><strong>COURTCTRL · PRINTABLE SCORE SHEETS</strong><small><?=h($tournamentName)?> · <?=h($gameDate)?> · <?=count($sheetRows)?> sheet(s)</small></div>
-  <div class="actions"><a class="back-btn" href="live_feed.php?tournament_id=<?=h($tournamentId)?>&category_id=<?=h($categoryId)?>&game_date=<?=h($gameDate)?>">Back to Live Feed</a><button class="print-btn" onclick="downloadScoreSheetsPdf()">Download PDF</button></div>
+  <div class="actions"><a class="back-btn" href="live_feed.php?tournament_id=<?=h($tournamentId)?>&amp;category_id=<?=h($categoryId)?>&amp;game_date=<?=h($gameDate)?>">Back to Live Feed</a><button class="print-btn" onclick="downloadScoreSheetsPdf()">Print / Save PDF</button></div>
 </div>
-<div class="page-note">PDF download: click “Download PDF”, then choose “Save as PDF” as the printer destination and click Save. Paper: Legal (8.5 × 14 inches), portrait. Layout: 6 score sheets per page, each 2 inches high. Use 100% / Actual size.</div>
+<div class="page-note">Selected scheduled matches are printed for the chosen date. If an elimination start round was selected, its sheets and all later elimination rounds are included; before the bracket is generated, these are blank player templates. Each score sheet is 3 inches high. Three sheets are printed per page. Choose A4, Letter, or Legal paper in your print dialog; use Portrait, 100% / Actual size, and enable Background graphics for bracket colors.</div>
 <?php if (!$sheetRows): ?>
-<div class="empty-note">No score sheets matched your selected options. Return to Live Feed and choose scheduled matches or blank elimination sheets.</div>
+<div class="empty-note">No score sheets matched your selected options. Return to Live Feed and choose scheduled matches or an elimination starting round.</div>
 <?php else: ?>
-<?php foreach (array_chunk($sheetRows, 6) as $pageSheets): ?>
+<?php foreach (array_chunk($sheetRows, 3) as $pageSheets): ?>
 <section class="sheet-page">
 <?php foreach ($pageSheets as $sheet):
     $m = $sheet['match'];
     $order = $sheet['bracket_order'];
-    $orderNumber = (int)$sheet['order_number'];
+    $matchNumber = (int)$sheet['order_number'];
     $color = sheetBracketColor($order);
     $letter = bracketLetterForSheet($order);
     $bracketName = trim((string)($m['bracket_name'] ?? ''));
     if ($bracketName === '') $bracketName = 'Bracket ' . $letter;
     $player1 = $sheet['blank_names'] ? '' : (string)($m['entry1_name'] ?? '');
     $player2 = $sheet['blank_names'] ? '' : (string)($m['entry2_name'] ?? '');
-    $categoryBracket = trim((string)$m['category_name']) . ' · ' . $bracketName;
+    $roundName = trim((string)($m['round_name'] ?? 'Round Robin'));
+    $stageLabel = stripos($roundName, 'round robin') !== false || strcasecmp($roundName, 'Group Stage') === 0 ? 'ROUND ROBIN' : strtoupper($roundName);
 ?>
-<article class="score-sheet">
-  <div class="sheet-header">
-    <div class="meta-label umpire-label">UMPIRE</div><div class="meta-value umpire-value"></div>
-    <div class="circle-cell"><div class="bracket-circle" style="background:<?=$color?>22;border-color:<?=$color?>;"><?=h($orderNumber)?></div></div>
-    <div class="meta-label bracket-label">CATEGORY &amp; BRACKET #</div><div class="meta-value bracket-value"><?=h($categoryBracket)?></div>
-    <div class="meta-label game-label">GAME / ORDER NO.</div><div class="meta-value game-value"><?=h($orderNumber)?></div>
-    <div class="winner-area">SIGNATURE<br>OF WINNER</div>
-    <div class="meta-label court-label">COURT</div><div class="meta-value court-value"><?=h($m['court_name'] ?: '________')?></div>
+<article class="score-sheet" style="--sheet-bracket-color:<?=$color?>">
+  <header class="sheet-topline">
+    <div class="sheet-identity">
+      <div class="sheet-kicker">CATEGORY</div>
+      <div class="sheet-category"><?=h($m['category_name'] ?? 'Category')?></div>
+      <div class="sheet-bracket"><?=h($bracketName)?></div>
+    </div>
+    <div class="sheet-match-block">
+      <span class="sheet-stage"><?=h($stageLabel)?></span>
+      <span class="sheet-match-caption">GAME NO.</span>
+      <strong class="sheet-match-indicator"><?=h($matchNumber > 0 ? $matchNumber : '—')?></strong>
+    </div>
+  </header>
+  <div class="sheet-details">
+    <span><b>COURT</b> <?=h($m['court_name'] ?: '________')?></span>
+    <span><b>DATE</b> <?=h(date('M j, Y', strtotime($gameDate)))?></span>
+    <span class="sheet-umpire"><b>UMPIRE</b><i></i></span>
   </div>
-  <div class="score-grid">
-    <div class="grid-cell header">NAMES OF PLAYERS</div>
+  <div class="sheet-matchup">
+    <div class="sheet-team"><b>TEAM / PLAYER 1</b><span><?=h($player1)?></span></div>
+    <div class="sheet-vs">VS</div>
+    <div class="sheet-team"><b>TEAM / PLAYER 2</b><span><?=h($player2)?></span></div>
+  </div>
+  <div class="score-grid" aria-label="Point-by-point score recording grid">
+    <div class="grid-cell header player-heading">PLAYER / TEAM</div>
     <?php for($point=1;$point<=15;$point++): ?><div class="grid-cell header"><?=$point?></div><?php endfor; ?>
     <div class="grid-cell player"><?=h($player1)?></div>
     <?php for($point=1;$point<=15;$point++): ?><div class="grid-cell point"></div><?php endfor; ?>
     <div class="grid-cell player"><?=h($player2)?></div>
     <?php for($point=1;$point<=15;$point++): ?><div class="grid-cell point"></div><?php endfor; ?>
   </div>
-  <div class="sheet-footer"><span><?=h($m['round_name'])?></span><span>COURTCTRL OFFICIAL MATCH SCORE SHEET</span></div>
+  <footer class="sheet-footer">
+    <div class="winner-signature"><b>WINNER'S SIGNATURE</b><span></span></div>
+    <div class="sheet-footer-note">COURTCTRL OFFICIAL SCORE SHEET · MATCH <?=h($matchNumber > 0 ? $matchNumber : '—')?></div>
+  </footer>
 </article>
 <?php endforeach; ?>
-
 </section>
 <?php endforeach; ?>
 <?php endif; ?>
 <script>
 function downloadScoreSheetsPdf() {
-    // Opens the browser's built-in PDF exporter; works offline and preserves
-    // the Legal paper size and six-sheets-per-page layout.
+    // Use the browser print dialog so the organizer can choose paper size.
     window.print();
 }
 </script>

@@ -1,0 +1,26 @@
+COURTCTRL - BFP Women's Bracket B Head-to-Head Fix
+
+Updated:
+- scoring.php (organizer Scoring & Standings)
+- display_standings.php (public/final standings display)
+
+Tie-break behavior for BFP Men's and Women's categories, independently inside each bracket:
+1. Most Round Robin wins.
+2. If exactly two entries are tied on wins, the winner of their direct head-to-head match ranks higher.
+3. If three or more entries are tied on wins, use total points differential (PF - PA), then points scored.
+4. If a completed match is missing winner_entry_id but has a decisive saved score, the standings code recovers the winner from the saved game scores so the head-to-head result is not lost.
+
+No matchups, scores, schedules, player/team records, or database rows are modified by this update. It only changes how standings are calculated and displayed.
+
+Install:
+1. Back up the current project folder and database.
+2. Extract this ZIP.
+3. Replace the top-level files:
+   C:\xampp\htdocs\pickleball_tournament\scoring.php
+   C:\xampp\htdocs\pickleball_tournament\display_standings.php
+4. Hard-refresh the Scoring & Standings and Final Standings pages (Ctrl+F5).
+5. Select the BFP Women's category and check Bracket B.
+
+Validation:
+- PHP syntax check passed for both updated files.
+- This archive does not contain the live MySQL database, so the actual Bracket B standings were not recalculated/verified against live match records here.
