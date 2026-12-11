@@ -1,0 +1,300 @@
+{
+  "bfp": {
+    "Mixed Doubles": {
+      "A": [
+        [
+          "F01 Jay E Presga",
+          "F01 Cristal Jean B Mejia"
+        ],
+        [
+          "F02 Dearlie S Espera",
+          "F01 Gioshua Lance E Lee"
+        ],
+        [
+          "SF01 Ara Fatima P Tañamor",
+          "F01 Brandon L Acebedo"
+        ],
+        [
+          "F01 Kevin James C Edon",
+          "F01 Kristine A Montepio"
+        ],
+        [
+          "F02 Kathleen E Ybañez",
+          "F01 Iver Felix June D Paler"
+        ],
+        [
+          "SF03 Jayson B Bato",
+          "F01 Janna Marie Q Licudine"
+        ]
+      ],
+      "B": [
+        [
+          "F01 Maria Isabel Y Dumagan",
+          "F01 Vince Joshua M Gadayan"
+        ],
+        [
+          "F01 Glorence May Guillermo",
+          "F01 Czar Ian V Sustento"
+        ],
+        [
+          "F02 Regine R Villagonzalo",
+          "F01 Charlemagne N Leyson"
+        ],
+        [
+          "F01 Angelo P Pedrosa",
+          "F03 Jessanne D Angub"
+        ],
+        [
+          "F01 Francis Roy B Damaso",
+          "F01 Mary Bea E Cantomayor"
+        ],
+        [
+          "SF02 Lou-renz S Framil",
+          "F03 Miguelito E Ballesteros"
+        ]
+      ]
+    },
+    "Women's Double": {
+      "A": [
+        [
+          "F03 Princess Cindy D Garcia",
+          "F01 Shella Mae L Maguad"
+        ],
+        [
+          "F01 Kiesha Kaye G Bullag",
+          "F01 Jessica Jane L Cura"
+        ],
+        [
+          "F02 Louise Gabrielle M Salcedo",
+          "F01 Michelle A Bernardo"
+        ],
+        [
+          "F02 Rogilyn B Pacleb",
+          "F01 Cherry Belle C Vergara"
+        ],
+        [
+          "SF01 Rechee R Dulay",
+          "F02 Jenyce Irenel S Ordaneza"
+        ],
+        [
+          "F03 Levy S Obera",
+          "F02 Elizabeth C Cahil"
+        ]
+      ],
+      "B": [
+        [
+          "F03 Clover May S Garcia",
+          "F02 Kathy V Arella"
+        ],
+        [
+          "F02 Florilie V Candol",
+          "F01 Angelica D Aguirre"
+        ],
+        [
+          "F02 Karen Mae M Pintac",
+          "F01 Katty Jade C Banang"
+        ],
+        [
+          "F02 Fecille B Amistoso",
+          "F01 Shelany P Evangelista"
+        ],
+        [
+          "F02 Angelie C Llenarez",
+          "F02 Krystel G Hernandez"
+        ],
+        [
+          "F03 Kathlene Mae S Omaña",
+          "F01 Bai Shara Januar A Tobias"
+        ]
+      ]
+    },
+    "Men's Double": {
+      "A": [
+        [
+          "SF01 Jay D Calaque",
+          "F01 Wendell Jay Aniñon"
+        ],
+        [
+          "F03 Martin P Ursales",
+          "F01 Paul Nikko O Delim"
+        ],
+        [
+          "F03 Jolan Joyce L Dayen",
+          "F01 Julnine P Pondong"
+        ],
+        [
+          "SF02 Francis A Allaga",
+          "F03 Jonathan O Retuta"
+        ],
+        [
+          "F03 Miguel G Madrigal",
+          "F01 Louisse Vincent B Corotan"
+        ],
+        [
+          "SF03 Mark Philipps C Germin",
+          "SF02 Samad B Wahab Jr."
+        ]
+      ],
+      "B": [
+        [
+          "F01 Jeric James O Jugarap",
+          "F01 Mark Owen V Acido"
+        ],
+        [
+          "F01 Ceprian Paul D Tolosa",
+          "F01 Xervinz R Derilon"
+        ],
+        [
+          "SF03 Daril H Legaste",
+          "SF02 Gilbert D Baluyot"
+        ],
+        [
+          "F01 Bersin M Cargo",
+          "F01 Chad D Dionglay"
+        ],
+        [
+          "F01 Rodrick John B Escarlan",
+          "F01 Jewel D Calaque"
+        ],
+        [
+          "SF03 Oliver John D Alfeche",
+          "F03 Charlemagne B Gabay"
+        ]
+      ]
+    }
+  },
+  "battle": {
+    "Novice": {
+      "A": [
+        [
+          "Toto",
+          "Wilman"
+        ],
+        [
+          "Kang2",
+          "Ryan"
+        ],
+        [
+          "MC Arandia",
+          "Ken Lao"
+        ],
+        [
+          "Kish",
+          "Ton2"
+        ],
+        [
+          "Francis",
+          "Abellera"
+        ],
+        [
+          "Jonas",
+          "Jov"
+        ],
+        [
+          "Ralph",
+          "Weng"
+        ],
+        [
+          "Dave",
+          "Jek"
+        ]
+      ],
+      "B": [
+        [
+          "Ino",
+          "Amboy"
+        ],
+        [
+          "Sami",
+          "Jhay Ar"
+        ],
+        [
+          "Pipo",
+          "Pidot"
+        ],
+        [
+          "Eloween",
+          "Yanessa"
+        ],
+        [
+          "Kikoy",
+          "Lucky"
+        ],
+        [
+          "Nikki",
+          "Onac"
+        ],
+        [
+          "Garcy",
+          "Jairus"
+        ],
+        [
+          "Benedic",
+          "Geland"
+        ]
+      ]
+    },
+    "Beginners": {
+      "A": [
+        [
+          "Amber",
+          "Biore"
+        ],
+        [
+          "Bok2",
+          "Devine"
+        ],
+        [
+          "Josh",
+          "Boy2"
+        ],
+        [
+          "Tambok",
+          "She"
+        ],
+        [
+          "Doods",
+          "Yan2"
+        ],
+        [
+          "Apol",
+          "Marianne"
+        ],
+        [
+          "Peka Chu",
+          "Faith"
+        ]
+      ],
+      "B": [
+        [
+          "Kaye",
+          "Ela"
+        ],
+        [
+          "Dhonne",
+          "Clair"
+        ],
+        [
+          "Marga",
+          "Raja"
+        ],
+        [
+          "Dale",
+          "Kongkong"
+        ],
+        [
+          "Nelbert",
+          "Borabog"
+        ],
+        [
+          "Val",
+          "Grechel"
+        ],
+        [
+          "Mikay",
+          "Joy"
+        ]
+      ]
+    }
+  }
+}

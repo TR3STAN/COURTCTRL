@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %> | COURTCTRL</title>
+  <% if (!viteDevUrl) { %><link rel="stylesheet" href="/assets/build/main.css"><% } %>
+  <% if (viteDevUrl) { %><script type="module" src="<%= viteDevUrl %>/@vite/client"></script><% } %>
+</head>
+<body class="page-<%= page %>">
+<%- iconsSprite %>
+<div class="app-shell">
+  <%- include('sidebar', { page, tournamentId }) %>
+  <main class="main-content">
+    <header class="topbar">
+      <div class="crumb">Workspace <span>/</span> <%= title %></div>
+      <div class="profile"><div class="avatar">A</div><div><strong>Administrator</strong><small>Tournament organizer</small></div></div>
+    </header>

@@ -1,0 +1,15 @@
+<%- include('partials/header', {page, title, tournamentId}) %>
+<% if (!tournaments.length) { %>
+  <section class="workspace-empty panel"><h2>Create your first tournament</h2><p>Once it exists, registration, brackets, scheduling, live display, and scoring tools will appear here.</p><a class="btn btn-primary" href="/">Go to dashboard</a></section>
+<% } else if (!tournament) { %>
+  <section class="workspace-empty panel"><h2>Tournament not found</h2><p>Choose an available tournament to continue.</p><a class="btn btn-primary" href="/">Return to tournaments</a></section>
+<% } else { %>
+  <form class="workspace-switch" method="get" action="/workspace"><label for="tournament_id">ACTIVE TOURNAMENT</label><select id="tournament_id" name="tournament_id" onchange="this.form.submit()"><% tournaments.forEach(item => { %><option value="<%= item.tournament_id %>" <%= Number(item.tournament_id) === tournamentId ? 'selected' : '' %>><%= item.tournament_name %></option><% }) %></select><a class="btn btn-outline btn-small" href="/tournaments?id=<%= tournamentId %>">Edit tournament setup</a></form>
+  <section class="workspace-hero"><div><p class="eyebrow">TOURNAMENT WORKSPACE</p><h1><%= tournament.tournament_name %></h1><p><%= tournament.status %> · <%= tournament.number_of_days %> day(s) · <%= tournament.number_of_courts %> courts<% if (tournament.start_date) { %> · <%= tournament.start_date %><% } %></p></div><div class="workspace-actions"><a class="btn btn-outline" href="/tournaments?id=<%= tournamentId %>">Tournament settings</a></div></section>
+  <section class="workspace-stats">
+    <div class="workspace-stat"><small>Categories</small><strong><%= counts.categories %></strong></div><div class="workspace-stat"><small>Entries</small><strong><%= counts.entries %></strong></div><div class="workspace-stat"><small>Matches</small><strong><%= counts.matches %></strong></div><div class="workspace-stat"><small>Scheduled</small><strong><%= counts.scheduled %></strong></div><div class="workspace-stat"><small>Completed</small><strong><%= counts.completed %></strong></div>
+  </section>
+  <div class="workspace-section-heading"><div><h2>Tournament modules</h2><p>Choose a module. All pages use this tournament.</p></div><span class="status-pill"><%= counts.ongoing %> ongoing</span></div>
+  <section class="module-grid"><% modules.forEach(module => { %><a class="module-card" href="<%= module[0] %>?tournament_id=<%= tournamentId %>"><div class="module-icon"><svg class="cc-icon"><use href="#cc-icon-<%= module[3] %>"/></svg></div><div><h3><%= module[1] %></h3><p><%= module[2] %></p></div><span class="module-arrow"><svg class="cc-icon"><use href="#cc-icon-scoring"/></svg></span></a><% }) %></section>
+<% } %>
+<%- include('partials/footer') %>

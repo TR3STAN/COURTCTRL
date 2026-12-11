@@ -1,0 +1,44 @@
+<%- include('partials/header', {page, title, tournamentId}) %>
+<section class="page-heading">
+  <div><p class="eyebrow">TOURNAMENT CONTROL CENTER</p><h1>Dashboard</h1><p class="subheading">Set up events, organize categories, and prepare your courts for competition.</p></div>
+  <button class="btn btn-primary" id="openModal" type="button"><svg class="cc-icon" aria-hidden="true"><use href="#cc-icon-plus"></use></svg>Create tournament</button>
+</section>
+<% if (success) { %><div class="alert success" role="status"><%= success %></div><% } %>
+<% if (errors.length) { %><div class="alert error" role="alert"><strong>Please review:</strong><ul><% errors.forEach(error => { %><li><%= error %></li><% }) %></ul></div><% } %>
+<section class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon purple"><svg class="cc-icon"><use href="#cc-icon-trophy"/></svg></span><span class="stat-caption">ALL TOURNAMENTS</span></div><div class="stat-value"><%= totalTournaments %></div><div class="stat-foot">Created in this workspace</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon green"><svg class="cc-icon"><use href="#cc-icon-live"/></svg></span><span class="stat-caption">ONGOING</span></div><div class="stat-value"><%= activeTournaments %></div><div class="stat-foot">Currently in progress</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon orange"><svg class="cc-icon"><use href="#cc-icon-clock"/></svg></span><span class="stat-caption">UPCOMING / PLANNING</span></div><div class="stat-value"><%= plannedTournaments %></div><div class="stat-foot">Ready for setup</div></article>
+</section>
+<section class="panel tournament-panel">
+  <div class="panel-heading"><div><h2>Your tournaments</h2><p>Manage tournament setup and preparation.</p></div><span class="count-pill"><%= totalTournaments %> total</span></div>
+  <% if (!tournaments.length) { %><div class="empty-state"><h3>No tournaments yet</h3><p>Create your first tournament to start configuring categories, days, and courts.</p><button class="btn btn-primary" id="emptyCreate" type="button">Create your first tournament</button></div>
+  <% } else { %>
+    <div class="table-wrap"><table><thead><tr><th>TOURNAMENT</th><th>DATES / DURATION</th><th>COURTS</th><th>CATEGORIES</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
+    <% tournaments.forEach(tournament => { %><tr>
+      <td><div class="tournament-name"><div class="mini-trophy"><svg class="cc-icon"><use href="#cc-icon-trophy"/></svg></div><div><strong><%= tournament.tournament_name %></strong><small>Created <%= new Date(tournament.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %></small></div></div></td>
+      <td><%= tournament.start_date ? `${tournament.start_date} – ${tournament.end_date}` : `${tournament.number_of_days} day(s)` %><small class="cell-sub"><%= tournament.number_of_days %> day(s)</small></td>
+      <td><%= tournament.number_of_courts %> courts</td><td><%= tournament.category_count %> categories</td>
+      <td><span class="status <%= String(tournament.status).toLowerCase() %>"><%= tournament.status %></span></td>
+      <td><a class="btn btn-primary btn-small" href="/workspace?tournament_id=<%= tournament.tournament_id %>">Open workspace</a> <a class="btn btn-outline btn-small" href="/tournaments?id=<%= tournament.tournament_id %>">Edit</a>
+        <form method="post" action="/" class="dashboard-delete-form" data-confirm="Delete this tournament and all its categories, registrations, brackets, schedules, and results? This cannot be undone."><input type="hidden" name="action" value="delete_tournament"><input type="hidden" name="tournament_id" value="<%= tournament.tournament_id %>"><button type="submit" class="btn btn-danger btn-small">Delete</button></form>
+      </td>
+    </tr><% }) %>
+    </tbody></table></div>
+  <% } %>
+</section>
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div class="modal-header"><div><p class="eyebrow">TOURNAMENT SETUP</p><h2 id="modalTitle">Create tournament</h2><p>Start with event details and competition categories.</p></div><button class="icon-btn" id="closeModal" type="button" aria-label="Close create tournament dialog">×</button></div>
+    <form method="post" action="/" id="tournamentForm"><input type="hidden" name="action" value="create_tournament">
+      <div class="form-section"><h3>Basic information</h3><div class="form-grid">
+        <label class="field full">Tournament name <span>*</span><input type="text" name="tournament_name" placeholder="e.g. Tupi Open Pickleball Championship" required maxlength="150"></label>
+        <label class="field">Start date<input type="date" name="start_date" id="startDate"></label><label class="field">Number of days <span>*</span><input type="number" name="number_of_days" id="numberOfDays" min="1" max="30" value="1" required></label>
+        <label class="field">Number of courts <span>*</span><input type="number" name="number_of_courts" min="1" max="100" value="4" required></label><div class="field date-preview"><span>Estimated end date</span><strong id="endDatePreview">Select start date</strong></div>
+      </div></div>
+      <div class="form-section"><div class="section-title-row"><div><h3>Competition categories</h3><p>Add the divisions included in this tournament.</p></div><button type="button" class="btn btn-outline btn-small" id="addCategory">Add category</button></div><div id="categoryList"></div></div>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelModal">Cancel</button><button type="submit" class="btn btn-primary">Create tournament</button></div>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

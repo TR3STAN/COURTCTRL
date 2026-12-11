@@ -1,0 +1,39 @@
+<%- include('partials/header', {page, title, tournamentId}) %>
+<div class="active-tournament-strip"><span>ACTIVE TOURNAMENT</span><strong><%= tournament?.tournament_name || 'Choose a tournament' %></strong><a href="/workspace?tournament_id=<%= tournamentId %>">Workspace</a></div>
+<section class="page-heading"><div><p class="eyebrow">TOURNAMENT MANAGEMENT</p><h1><%= tournament?.tournament_name || 'Tournaments' %></h1><p class="subheading"><%= tournament ? 'Manage tournament details, categories, and courts.' : 'View and manage all tournaments in your workspace.' %></p></div><a class="btn btn-outline" href="/">← Dashboard</a></section>
+<% if (success) { %><div class="alert success" role="status"><%= success %></div><% } %>
+<% if (errors.length) { %><div class="alert error" role="alert"><strong>Please review:</strong><ul><% errors.forEach(error => { %><li><%= error %></li><% }) %></ul></div><% } %>
+<% if (!tournament) { %>
+  <section class="panel"><div class="panel-heading"><div><h2>All tournaments</h2><p>Select a tournament to view or edit its setup.</p></div><span class="count-pill"><%= tournaments.length %> tournaments</span></div>
+    <% if (!tournaments.length) { %><div class="empty-state"><h3>No tournaments yet</h3><p>Create your first tournament from the dashboard.</p><a class="btn btn-primary" href="/">Go to Dashboard</a></div>
+    <% } else { %><div class="table-wrap"><table><thead><tr><th>TOURNAMENT</th><th>DATES</th><th>CATEGORIES</th><th>ENTRIES</th><th>STATUS</th><th></th></tr></thead><tbody><% tournaments.forEach(item => { %><tr>
+      <td><div class="tournament-name"><div class="mini-trophy">♜</div><div><strong><%= item.tournament_name %></strong><small><%= item.number_of_days %> day(s) · <%= item.number_of_courts %> courts</small></div></div></td>
+      <td><%= item.start_date || 'Not set' %><small><%= item.end_date || '' %></small></td><td><%= item.category_count %></td><td><%= item.entry_count %></td><td><span class="status <%= String(item.status).toLowerCase() %>"><%= item.status %></span></td>
+      <td><a class="btn btn-outline btn-small" href="/tournaments?id=<%= item.tournament_id %>">Manage →</a></td>
+    </tr><% }) %></tbody></table></div><% } %>
+  </section>
+<% } else { %>
+  <div class="manage-grid">
+    <section class="panel"><div class="panel-heading"><div><h2>Tournament details</h2><p>Edit the basic setup and status.</p></div></div><div class="panel-body">
+      <form method="post" action="/tournaments"><input type="hidden" name="action" value="update_tournament"><input type="hidden" name="tournament_id" value="<%= tournamentId %>">
+        <div class="form-grid"><label class="field full">Tournament name<input name="tournament_name" maxlength="150" required value="<%= tournament.tournament_name %>"></label>
+          <label class="field">Start date<input type="date" name="start_date" value="<%= tournament.start_date || '' %>"></label><label class="field">Number of days<input type="number" name="number_of_days" min="1" max="30" required value="<%= tournament.number_of_days %>"></label>
+          <label class="field">Number of courts<input type="number" name="number_of_courts" min="1" max="100" required value="<%= tournament.number_of_courts %>"></label><label class="field">Status<select name="status"><% ['Planning','Registration','Ongoing','Completed'].forEach(status => { %><option value="<%= status %>" <%= tournament.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select></label>
+        </div><button class="btn btn-primary" type="submit">Save changes</button> <a class="btn btn-outline" href="/workspace?tournament_id=<%= tournamentId %>">Back to workspace</a>
+      </form></div></section>
+    <section class="panel"><div class="panel-heading"><div><h2>Overview</h2><p>Current tournament setup.</p></div></div><div class="panel-body"><div class="detail-list">
+      <div class="detail-box"><small>Categories</small><strong><%= categories.length %></strong></div><div class="detail-box"><small>Courts</small><strong><%= courts.length %></strong></div><div class="detail-box"><small>Days</small><strong><%= tournament.number_of_days %></strong></div><div class="detail-box"><small>Registered entries</small><strong><%= categories.reduce((total, category) => total + Number(category.entry_count), 0) %></strong></div>
+      </div><p class="muted tournament-courts-label">Courts</p><div class="court-pills"><% courts.forEach(court => { %><span class="court-pill"><%= court.court_name %></span><% }) %></div></div></section>
+  </div>
+  <section class="panel section-gap"><div class="panel-heading"><div><h2>Categories</h2><p>Categories with matches cannot be deleted here.</p></div><span class="count-pill"><%= categories.length %> categories</span></div>
+    <div class="panel-body"><form method="post" action="/tournaments" class="category-form"><input type="hidden" name="action" value="add_category"><input type="hidden" name="tournament_id" value="<%= tournamentId %>">
+      <label class="field">Category name<input name="category_name" maxlength="100" required placeholder="e.g. Open Mixed Doubles"></label><label class="field">Type<select name="category_type"><option>Doubles</option><option>Singles</option></select></label>
+      <label class="field">Game format<select name="game_format"><option>Round Robin</option><option>Single Elimination</option><option>Round Robin + Elimination</option></select></label><div class="field category-submit-field"><button class="btn btn-primary" type="submit">+ Add category</button></div>
+    </form></div>
+    <% if (categories.length) { %><div class="table-wrap"><table><thead><tr><th>CATEGORY</th><th>TYPE</th><th>FORMAT</th><th>ENTRIES</th><th></th></tr></thead><tbody><% categories.forEach(category => { %><tr>
+      <td><span class="category-name"><%= category.category_name %></span></td><td><%= category.category_type %></td><td><%= category.game_format %></td><td><%= category.entry_count %></td>
+      <td><form method="post" action="/tournaments" data-confirm="Delete this category and its registrations? This cannot be undone."><input type="hidden" name="action" value="delete_category"><input type="hidden" name="tournament_id" value="<%= tournamentId %>"><input type="hidden" name="category_id" value="<%= category.category_id %>"><button class="btn btn-danger btn-small" type="submit">Delete</button></form></td>
+    </tr><% }) %></tbody></table></div><% } else { %><div class="empty-note">No categories have been added.</div><% } %>
+  </section>
+<% } %>
+<%- include('partials/footer') %>

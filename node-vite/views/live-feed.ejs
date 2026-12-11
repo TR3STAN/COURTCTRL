@@ -1,0 +1,23 @@
+<%- include('partials/header', {page, title, tournamentId}) %>
+<div class="active-tournament-strip"><span>ACTIVE TOURNAMENT</span><strong><%= tournament?.tournament_name || 'No tournament selected' %></strong><a href="/workspace?tournament_id=<%= tournamentId %>">Switch</a></div>
+<form class="live-toolbar" method="get" action="/live-feed"><input type="hidden" name="tournament_id" value="<%= tournamentId %>">
+  <div class="field"><label for="category_id">Category</label><select id="category_id" name="category_id" onchange="document.getElementById('game_date').value='';this.form.submit()"><option value="0">All categories</option><% categories.forEach(category => { %><option value="<%= category.category_id %>" <%= categoryId === Number(category.category_id) ? 'selected' : '' %>><%= category.category_name %></option><% }) %></select></div>
+  <div class="field"><label for="game_date">Game date</label><input type="date" id="game_date" name="game_date" value="<%= gameDate %>" onchange="this.form.submit()"></div><button class="btn btn-outline" type="button" onclick="window.CourtCtrl?.refresh?.refreshNow?.()">Refresh</button>
+</form>
+<section class="score-sheet-tools"><div class="score-sheet-tools-copy"><span class="tools-kicker">MATCH DOCUMENTS</span><h2>Printable score sheets</h2><p>Generate sheets for scheduled matches on this date, or prepare elimination sheets before matches are generated. Choose the first elimination round; sheets continue through the final and bronze match.</p></div>
+  <form method="get" action="/print-score-sheets" target="_blank" class="score-sheet-options"><input type="hidden" name="tournament_id" value="<%= tournamentId %>"><input type="hidden" name="category_id" value="<%= categoryId %>"><input type="hidden" name="game_date" value="<%= gameDate %>">
+    <label><input type="hidden" name="scheduled" value="0"><input type="checkbox" name="scheduled" value="1" checked> Scheduled matches for this date</label>
+    <label class="score-sheet-start-round">Elimination starts in<select name="elimination_start_round"><option value="">Do not include elimination sheets</option><option value="round_of_16">Round of 16</option><option value="quarterfinals">Quarterfinals</option><option value="semifinals">Semifinals</option></select></label><button class="btn btn-primary" type="submit">Generate score sheets</button>
+  </form><div class="score-sheet-paper-note"><strong>Suggested paper:</strong> Legal bond paper · Portrait · 3 sheets per page</div>
+</section>
+<div class="live-refresh-status" data-refresh-indicator role="status" aria-live="polite">Updated --:--:--</div>
+<div class="live-refresh-content" data-refresh-container data-refresh-interval="15000"><div class="live-meta"><div><h2>Courts</h2><div><%= gameDate %> · <%= groups.reduce((n, group) => n + group.matches.length, 0) %> scheduled match(es)</div></div><div class="legend"><span>Ongoing</span><span>Ready</span><span>Scheduled</span><span>Completed</span></div></div>
+  <% if (!courts.length) { %><div class="live-empty">No active courts are configured for this tournament.</div><% } else { %><div class="live-grid">
+    <% groups.forEach(group => { %><article class="court-card"><div class="court-head"><h2><%= group.court.court_name %></h2><span><%= group.matches.length %> MATCH<%= group.matches.length === 1 ? '' : 'ES' %></span></div>
+      <% if (!group.matches.length) { %><div class="empty-court">No matches assigned</div><% } %>
+      <% group.matches.forEach(match => { %><div class="court-match"><div class="match-top"><div class="match-tags"><span class="tag" style="--tag-color:<%= colors[(Number(match.bracket_order || 1)-1)%colors.length] %>"><%= match.category_name %></span><span class="tag">BRACKET <%= String.fromCharCode(64 + Math.max(1,Number(match.bracket_order || 1))) %></span></div><span class="match-state <%= String(match.match_status).toLowerCase() %>"><%= match.match_status %></span></div>
+        <div class="teams"><%= match.entry1_name || 'TBD / BYE' %></div><div class="versus">VS</div><div class="teams"><%= match.entry2_name || 'TBD / BYE' %></div><div class="match-sub"><span><%= match.round_name %> · Match <%= match.match_number %></span></div></div><% }) %>
+    </article><% }) %>
+  </div><% } %>
+</div>
+<%- include('partials/footer') %>
