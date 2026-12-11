@@ -520,7 +520,7 @@ async function playersPageData(req){
 
 async function renderPlayers(req,res,errors=[],success=''){
   const data=await playersPageData(req);
-  return res.render('players',{page:'players',title:'Players & Teams',...data,errors,success});
+  return res.render('players',{page:'players',title:'Players & Teams',...data,selectedTournament:data.tournamentId,selectedCategory:data.categoryId,errors,success});
 }
 
 app.get('/players.php',async(req,res,next)=>{
