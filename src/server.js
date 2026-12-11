@@ -22,6 +22,12 @@ app.set('views', path.join(root, 'views'));
 app.disable('x-powered-by');
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(express.json({ limit: '20mb' }));
+// Express 5 leaves req.body undefined when a request has no parsed body (such as a GET).
+// Route handlers read from req.body for both GET defaults and submitted form data.
+app.use((req, _res, next) => {
+  req.body ||= {};
+  next();
+});
 app.use(session({
   name: 'courtctrl.sid',
   secret: process.env.SESSION_SECRET || 'development-only-change-this-secret',
